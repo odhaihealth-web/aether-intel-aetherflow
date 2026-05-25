@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head><script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether Intelligence — Live Demo Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0A1628; --card: #132436; --accent: #00C2D4; --accent2: #0066FF;
+      --alert: #FF5C5C; --success: #10B981; --warning: #F59E0B;
+      --text: #FFFFFF; --muted: #B0BEC5; --border: #1E2D44;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height: 100vh; }
+    .header { position: sticky; top: 0; z-index: 50; background: rgba(10,22,40,0.98); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .logo-area { display: flex; align-items: center; gap: 14px; }
+    .logo-mark { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; }
+    .logo-text { display: flex; flex-direction: column; }
+    .logo-title { font-size: 16px; font-weight: 700; letter-spacing: 1.2px; }
+    .logo-tagline { font-size: 11px; color: var(--accent); }
+    .logo-sub { font-size: 10px; color: var(--muted); }
+    .center-meta { display: flex; align-items: center; gap: 16px; }
+    .download-btn { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); background: rgba(10,22,40,0.9); color: var(--accent); cursor: pointer; }
+    .download-btn:hover { background: var(--accent); color: var(--bg); }
+    .live-clock { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    .badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .badge.demo { border-color: var(--accent); color: var(--accent); }
+    .status-pills { display: flex; align-items: center; gap: 18px; }
+    .pill { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.green { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .dot.teal { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.coral { background: var(--alert); box-shadow: 0 0 8px var(--alert); }
+    .stat-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 16px 24px 0; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; }
+    .stat-value { font-size: 28px; font-weight: 800; }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.coral { color: var(--alert); }
+    .stat-label { font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 24px 24px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { font-size: 14px; font-weight: 700; }
+    .panel-sub { font-size: 11px; color: var(--muted); }
+    .panel-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(0,194,212,0.12); color: var(--accent); }
+    .hospital-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .hospital-card { background: rgba(10,22,40,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .hospital-top { display: flex; align-items: center; justify-content: space-between; }
+    .hospital-name { font-size: 12px; font-weight: 600; }
+    .hospital-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .badge-available { background: rgba(16,185,129,0.15); color: var(--success); }
+    .badge-capacity { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .badge-critical { background: rgba(255,92,92,0.15); color: var(--alert); }
+    .util-bar-bg { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+    .util-bar-fill { height: 100%; border-radius: 3px; transition: width .8s ease; }
+    .util-bar-fill.green { background: var(--success); }
+    .util-bar-fill.amber { background: var(--warning); }
+    .util-bar-fill.coral { background: var(--alert); }
+    .util-text { font-size: 11px; color: var(--muted); }
+    .diversion-list { display: flex; flex-direction: column; gap: 10px; }
+    .diversion-card { background: rgba(10,22,40,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .diversion-id { font-size: 13px; font-weight: 700; }
+    .diversion-facility { font-size: 11px; color: var(--muted); }
+    .diversion-tag { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(255,92,92,0.15); color: var(--alert); }
+    .diversion-timer { font-size: 14px; font-weight: 700; color: var(--alert); }
+    .diversion-status { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+    .status-extended { background: rgba(255,92,92,0.12); color: var(--alert); }
+    .status-recent { background: rgba(0,194,212,0.12); color: var(--accent); }
+    .diversion-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); }
+    .diversion-footer-text { font-size: 12px; color: var(--muted); }
+    .diversion-footer-count { font-size: 14px; font-weight: 700; color: var(--alert); }
+    .routing-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+    .routing-entry { display: flex; align-items: flex-start; gap: 10px; background: rgba(10,22,40,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .severity { font-size: 9px; font-weight: 800; padding: 3px 6px; border-radius: 4px; flex-shrink: 0; }
+    .severity-critical { background: rgba(255,92,92,0.15); color: var(--alert); }
+    .severity-high { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .severity-moderate { background: rgba(0,194,212,0.15); color: var(--accent); }
+    .routing-type { font-size: 12px; font-weight: 600; }
+    .routing-time { font-size: 10px; color: var(--muted); }
+    .routing-bottom { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .routing-dest { color: var(--accent); font-weight: 600; }
+    .outcomes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .outcome-card { background: rgba(10,22,40,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .outcome-value { font-size: 22px; font-weight: 800; color: var(--accent); }
+    .outcome-label { font-size: 11px; color: var(--muted); }
+    .outcome-delta { font-size: 11px; font-weight: 600; color: var(--success); }
+    .chart-wrap { height: 140px; }
+    .footer { border-top: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .footer-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--alert); color: var(--alert); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo-area">
+      <div class="logo-mark">AE</div>
+      <div class="logo-text">
+        <div class="logo-title">AETHER INTELLIGENCE</div>
+        <div class="logo-tagline">The Operating System for Healthcare Flow</div>
+        <div class="logo-sub">Measured. Learned. Controlled.</div>
+      </div>
+    </div>
+    <div class="center-meta">
+      <div class="live-clock" id="liveClock">--:--:--</div>
+      <div class="badge demo">DEMO — Synthetic Data</div>
+      <button class="download-btn" id="downloadBtn">⬇ Download Demo</button>
+    </div>
+    <div class="status-pills">
+      <div class="pill"><span class="dot green"></span>System ACTIVE</div>
+      <div class="pill"><span class="dot teal"></span>Feeds: 7 Connected</div>
+      <div class="pill"><span class="dot coral"></span>Alerts: 2 Active</div>
+    </div>
+  </header>
+
+
+  <section class="stat-bar">
+    <div class="stat-card">
+      <div><div class="stat-value accent" id="stat1">0%</div><div class="stat-label">AI Routing Accuracy<br>(30-Day)</div></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-value accent" id="stat2">0+</div><div class="stat-label">Annual Diversion Hours<br>Avoided</div></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-value coral" id="stat3">0 in 0</div><div class="stat-label">ED Patients Leave Without<br>Being Seen</div></div>
+    </div>
+  </section>
+
+
+  <section class="main-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Regional Capacity Intelligence</div><div class="panel-sub">Live utilization across network hospitals</div></div>
+        <div class="panel-badge">LIVE</div>
+      </div>
+      <div class="hospital-grid" id="hospitalGrid"></div>
+    </div>
+
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Active EMS Diversions</div><div class="panel-sub">Units currently on diversion protocol</div></div>
+        <div class="panel-badge" style="background:rgba(255,92,92,0.12);color:var(--alert);">ALERT</div>
+      </div>
+      <div class="diversion-list" id="diversionList"></div>
+      <div class="diversion-footer">
+        <div class="diversion-footer-text">Active Diversions</div>
+        <div class="diversion-footer-count">3</div>
+      </div>
+    </div>
+
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">AI Routing Recommendations</div><div class="panel-sub">Real-time patient routing decisions</div></div>
+        <div class="panel-badge">LIVE</div>
+      </div>
+      <div class="routing-list" id="routingList"></div>
+    </div>
+
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">30-Day Performance Metrics</div><div class="panel-sub">Operational outcomes and trend analysis</div></div>
+        <div class="panel-badge">30D</div>
+      </div>
+      <div class="outcomes-grid">
+        <div class="outcome-card"><div class="outcome-value" id="out1">0%</div><div class="outcome-label">Diversion Reduction</div></div>
+        <div class="outcome-card"><div class="outcome-value" id="out2">0 min</div><div class="outcome-label">Avg Wait Time</div><div class="outcome-delta">↓ from 31 min</div></div>
+        <div class="outcome-card"><div class="outcome-value" id="out3">0</div><div class="outcome-label">Patients Successfully Routed</div></div>
+        <div class="outcome-card"><div class="outcome-value" id="out4">0 min</div><div class="outcome-label">Response Time Improvement</div><div class="outcome-delta">↓ from 22 min</div></div>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span>© 2026 Aether Intelligence, Inc.</span><span>|</span>
+      <span>HIPAA-Aligned</span><span>|</span><span>HL7/FHIR Ready</span>
+      <span class="footer-badge">DEMO — Synthetic Data Only</span>
+    </div>
+    <div style="text-align:right;">Disclaimer: All facilities and patient data shown are fictional.<br>No real patient information is displayed.</div>
+  </footer>
+
+
+  <script>
+    // Clock
+    function updateClock() {
+      const n = new Date();
+      document.getElementById('liveClock').textContent =
+        [n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+
+    // Download
+    document.getElementById('downloadBtn').addEventListener('click', function() {
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'Aether_Intelligence_Demo_Dashboard.html';
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    });
+
+
+    // Counters
+    function animateValue(id, end, suffix='', duration=1200) {
+      const el = document.getElementById(id);
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.floor(end * ease) + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    setTimeout(() => {
+      animateValue('stat1', 94, '%');
+      animateValue('stat2', 500, '+');
+      document.getElementById('stat3').textContent = '1 in 5';
+    }, 400);
+
+
+    // Hospitals
+    const hospitals = [
+      {name:'Metro General',util:78},{name:'Riverside Medical',util:94},
+      {name:"St. Catherine's",util:61},{name:'North Shore ED',util:88},
+      {name:'Valley Health',util:55},{name:'Eastside Regional',util:91}
+    ];
+    function getStatus(u) {
+      if (u < 80) return {label:'Available',cls:'badge-available',bar:'green'};
+      if (u < 90) return {label:'At Capacity',cls:'badge-capacity',bar:'amber'};
+      return {label:'Critical',cls:'badge-critical',bar:'coral'};
+    }
+    function renderHospitals() {
+      const grid = document.getElementById('hospitalGrid');
+      grid.innerHTML = '';
+      hospitals.forEach(h => {
+        const s = getStatus(h.util);
+        const card = document.createElement('div');
+        card.className = 'hospital-card';
+        card.innerHTML = `<div class="hospital-top"><div class="hospital-name">${h.name}</div><div class="hospital-badge ${s.cls}">${s.label}</div></div><div class="util-bar-bg"><div class="util-bar-fill ${s.bar}" style="width:${h.util}%"></div></div><div class="util-text">Utilization ${h.util}%</div>`;
+        grid.appendChild(card);
+      });
+    }
+    renderHospitals();
+    setInterval(() => {
+      hospitals.forEach(h => { h.util = Math.max(40, Math.min(99, h.util + Math.floor(Math.random()*7)-3)); });
+      renderHospitals();
+    }, 8000);
+
+
+    // Diversions
+    const diversions = [
+      {id:'UNIT-4412',facility:'Metro General',status:'Extended',elapsed:1847},
+      {id:'UNIT-2207',facility:"St. Catherine's",status:'Recent',elapsed:312},
+      {id:'UNIT-8891',facility:'Riverside Medical',status:'Extended',elapsed:1523}
+    ];
+    function fmtTime(sec) {
+      return [Math.floor(sec/3600),Math.floor((sec%3600)/60),sec%60].map(v=>String(v).padStart(2,'0')).join(':');
+    }
+    function renderDiversions() {
+      const list = document.getElementById('diversionList');
+      list.innerHTML = '';
+      diversions.forEach(d => {
+        const card = document.createElement('div');
+        card.className = 'diversion-card';
+        card.innerHTML = `<div><div class="diversion-id">${d.id}</div><div class="diversion-facility">${d.facility}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><div class="diversion-tag">ON DIVERSION</div><div class="diversion-timer" data-elapsed="${d.elapsed}">${fmtTime(d.elapsed)}</div><div class="diversion-status ${d.status==='Extended'?'status-extended':'status-recent'}">${d.status}</div></div>`;
+        list.appendChild(card);
+      });
+    }
+    renderDiversions();
+    setInterval(() => {
+      document.querySelectorAll('.diversion-timer').forEach(el => {
+        let sec = parseInt(el.dataset.elapsed,10)+1;
+        el.dataset.elapsed = sec; el.textContent = fmtTime(sec);
+      });
+    }, 1000);
+
+
+    // Routing Feed
+    const routingData = [
+      {type:'Cardiac event',severity:'CRITICAL',dest:'Metro General',reason:'Cath lab available'},
+      {type:'Trauma',severity:'CRITICAL',dest:"St. Catherine's",reason:'Level I trauma center'},
+      {type:'Stroke protocol',severity:'HIGH',dest:'Riverside Medical',reason:'Comprehensive stroke center'},
+      {type:'Chest pain',severity:'HIGH',dest:'Valley Health',reason:'Cardiac unit capacity'},
+      {type:'Pediatric fever',severity:'MODERATE',dest:'North Shore ED',reason:'Pediatric specialty'},
+      {type:'Respiratory distress',severity:'HIGH',dest:'Eastside Regional',reason:'Pulmonary ICU available'},
+      {type:'Seizure',severity:'HIGH',dest:'Riverside Medical',reason:'Neuro ICU available'},
+      {type:'Fall with head injury',severity:'CRITICAL',dest:'Metro General',reason:'CT scanner idle'},
+      {type:'Anaphylaxis',severity:'CRITICAL',dest:'Eastside Regional',reason:'Allergy specialist on call'},
+      {type:'Pneumonia',severity:'MODERATE',dest:'North Shore ED',reason:'Respiratory ward open'}
+    ];
+    let rIdx = 0;
+    function pushRoute(item) {
+      const list = document.getElementById('routingList');
+      const ts = new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const entry = document.createElement('div');
+      entry.className = 'routing-entry';
+      const sc = item.severity==='CRITICAL'?'severity-critical':item.severity==='HIGH'?'severity-high':'severity-moderate';
+      entry.innerHTML = `<div class="severity ${sc}">${item.severity}</div><div style="flex:1"><div style="display:flex;justify-content:space-between"><div class="routing-type">${item.type}</div><div class="routing-time">${ts}</div></div><div class="routing-bottom"><span>→</span><span class="routing-dest">${item.dest}</span><span style="font-style:italic">${item.reason}</span></div></div>`;
+      list.insertBefore(entry, list.firstChild);
+      while (list.children.length > 8) list.removeChild(list.lastChild);
+    }
+    routingData.slice(0,6).reverse().forEach((item,i) => setTimeout(()=>pushRoute(item), i*80));
+    setInterval(() => { pushRoute(routingData[rIdx % routingData.length]); rIdx++; }, 5000);
+
+
+    // Outcomes
+    setTimeout(() => {
+      animateValue('out1',34,'%'); animateValue('out2',18,' min');
+      animateValue('out3',847,''); animateValue('out4',12,' min');
+    }, 600);
+
+
+    // Chart
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0,0,0,140);
+    grad.addColorStop(0,'rgba(0,194,212,0.35)'); grad.addColorStop(1,'rgba(0,194,212,0.02)');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Day 1','Day 5','Day 10','Day 15','Day 20','Day 25','Day 30'],
+        datasets: [{label:'Diversion Events',data:[42,38,34,31,28,24,19],borderColor:'#00C2D4',backgroundColor:grad,borderWidth:2,pointRadius:3,pointBackgroundColor:'#00C2D4',fill:true,tension:0.4}]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{color:'rgba(30,45,68,0.5)'},ticks:{color:'#B0BEC5',font:{size:10}}},
+          y:{grid:{color:'rgba(30,45,68,0.5)'},ticks:{color:'#B0BEC5',font:{size:10}},beginAtZero:false}
+        }
+      }
+    });
+  </script>
+</body>
+</html>
